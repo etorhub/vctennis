@@ -1,0 +1,60 @@
+---
+/**
+ * Native cross-document View Transitions (opted in by `@view-transition` in
+ * `src/view-transitions.css`). This classifies each navigation and exposes it as
+ * `<html data-vt>` on both documents. It has to be a classic inline <head> script:
+ * `pagereveal` fires before module scripts run.
+ */
+// Astro's JSX types do not know the `blocking` attribute yet.
+const renderBlocking = { blocking: "render" };
+---
+
+{/* Hold the first paint until <main> is parsed, so the snapshot of the new page is complete. */}
+<link rel="expect" href="#main-content" {...renderBlocking} />
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    var ADMIN = ["/admin/users", "/admin/bookings", "/admin/timeline"];
+
+    function classify(activation) {
+      if (!activation || !activation.from || !activation.from.url || !activation.entry) return "";
+      var from = new URL(activation.from.url).pathname;
+      var to = new URL(activation.entry.url).pathname;
+      if (from === to) return "update";
+      var fromTab = ADMIN.indexOf(from);
+      var toTab = ADMIN.indexOf(to);
+      if (fromTab >= 0 && toTab >= 0) return toTab > fromTab ? "forward" : "back";
+      if (activation.navigationType === "traverse") {
+        return activation.entry.index < activation.from.index ? "back" : "forward";
+      }
+      return to === "/" ? "back" : "forward";
+    }
+
+    window.addEventListener("pageswap", function (event) {
+      if (event.viewTransition) root.dataset.vt = classify(event.activation);
+    });
+
+    window.addEventListener("pagereveal", function (event) {
+      if (!event.viewTransition) return;
+      root.dataset.vt = classify(window.navigation && window.navigation.activation);
+      // The booking just saved grows out of the sheet that was submitted.
+      var saved = document.querySelector("[data-vt-saved]");
+      var name = saved && saved.style.getPropertyValue("--vt-name");
+      if (saved) saved.style.setProperty("--vt-name", "booking-sheet");
+      function done() {
+        delete root.dataset.vt;
+        if (saved) saved.style.setProperty("--vt-name", name);
+      }
+      event.viewTransition.finished.then(done, done);
+    });
+
+    // Back/forward may restore an old agenda (or a signed-in page after signing out) from the
+    // bfcache or HTTP cache. Always show current data instead.
+    window.addEventListener("pageshow", function (event) {
+      var nav = performance.getEntriesByType("navigation")[0];
+      if (event.persisted || (nav && nav.type === "back_forward" && nav.transferSize === 0)) {
+        window.location.reload();
+      }
+    });
+  })();
+</script>

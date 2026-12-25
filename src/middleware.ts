@@ -1,6 +1,7 @@
 import { defineMiddleware } from "astro:middleware";
 import { db, eq, User } from "astro:db";
 import { auth } from "@/lib/auth";
+import { handleFormAction } from "@/lib/actionFlash";
 import { createT, detectLocale, type Locale } from "@/lib/i18n";
 import { parseThemePreference } from "@/lib/theme";
 
@@ -84,5 +85,5 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if (!user) return context.redirect("/sign-in");
   }
 
-  return next();
+  return (await handleFormAction(context)) ?? next();
 });

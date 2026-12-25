@@ -62,6 +62,17 @@ UI: Google-agenda style. Mobile/tablet: **one day at a time** with prev/next. De
 - `Layout.astro` renders `data-theme` from `Astro.locals.user.theme` and an inline head script resolves `system` (and follows OS changes) before first paint — no flash
 - Use daisyUI semantic classes (`bg-base-100`, `border-base-300`, `text-base-content/70`, …) in new UI, never `bg-white` / `text-slate-*`; `dark:` variants are wired to `[data-theme="tennis-dark"]`
 
+## View Transitions
+
+Native browser API only — no `ClientRouter`, no `astro:*` lifecycle events; every navigation is a real document load.
+
+- Cross-document: `@view-transition` in [`src/view-transitions.css`](src/view-transitions.css); [`ViewTransitions.astro`](src/components/ViewTransitions.astro) classifies each navigation (`forward` / `back` / `update`) into `<html data-vt>`
+- Same-document: the Alpine magic `$vt(kind, update, sourceEl?)` ([`src/lib/viewTransition.ts`](src/lib/viewTransition.ts)) — day switcher, booking sheet, sign-in tabs, theme. Anything `update` reveals must use `x-show.immediate`; plain `x-show` waits for a frame that never comes inside the callback
+- Shared elements: set `--vt-name: booking-<id>` inline; the CSS decides when that name applies. Names must be unique among rendered elements
+- Form actions use Post/Redirect/Get ([`src/lib/actionFlash.ts`](src/lib/actionFlash.ts), run last in the middleware): the result reaches the page through a one-shot cookie, so `Astro.getActionResult` works as usual and a refresh never re-submits
+- Pages restored by back/forward from a cache reload themselves, so the agenda is never stale
+- Unsupported browsers and `prefers-reduced-motion` get the same UI without animation. `scripts/verify-view-transitions.js` (in `npm run ci`) guards the wiring
+
 ## i18n
 
 - Dictionaries: [`src/lib/i18n/ca.ts`](src/lib/i18n/ca.ts), [`src/lib/i18n/en.ts`](src/lib/i18n/en.ts)

@@ -1,0 +1,275 @@
+/*
+ * Native View Transitions. `<html data-vt>` holds the kind of transition in progress:
+ *   cross-document (ViewTransitions.astro): forward | back | update
+ *   same-document  (lib/viewTransition.ts): day-next | day-prev | expand | sheet-* | mode | theme
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ---- Names ---- */
+
+.app-header {
+  view-transition-name: app-header;
+}
+
+.app-title {
+  width: fit-content;
+  max-width: 100%;
+  view-transition-name: app-title;
+}
+
+.fab {
+  view-transition-name: fab;
+}
+
+.admin-tabs {
+  view-transition-name: admin-tabs;
+}
+
+.active-booking-banner {
+  view-transition-name: active-booking;
+}
+
+.bottom-sheet {
+  view-transition-name: booking-sheet;
+}
+
+/* A member's own booking keeps its identity between the agenda and /my-bookings. */
+.agenda-booking.mine,
+.vt-booking {
+  view-transition-name: var(--vt-name);
+  view-transition-class: vt-item;
+}
+
+/* List cards only matter when the same page comes back changed (delete, change role…). */
+:root[data-vt="update"] .vt-card,
+:root[data-vt="expand"] .agenda-booking {
+  view-transition-name: var(--vt-name);
+  view-transition-class: vt-item;
+}
+
+:root[data-vt^="day-"] .agenda-days {
+  view-transition-name: agenda-days;
+}
+
+:root[data-vt^="day-"] .agenda-bar {
+  view-transition-name: agenda-bar;
+}
+
+:root[data-vt^="day-"] .agenda-title {
+  view-transition-name: agenda-title;
+}
+
+:root[data-vt="mode"] .auth-card {
+  view-transition-name: auth-card;
+}
+
+/* Under the sheet's backdrop, or inside a sliding day, everything moves as one picture. */
+:root:is([data-vt^="sheet-"], [data-vt="theme"], [data-sheet-open])
+  :is(.app-header, .app-title, .fab, .admin-tabs, .active-booking-banner, .agenda-booking, .vt-booking, .vt-card),
+:root[data-vt^="day-"] .agenda-booking,
+:root[data-vt="theme"] .bottom-sheet {
+  view-transition-name: none;
+}
+
+/* ---- Timing and stacking ---- */
+
+/* Let taps through while animating: quick prev/next presses must not get lost. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+::view-transition-group(agenda-bar),
+::view-transition-group(admin-tabs) {
+  z-index: 10;
+}
+
+::view-transition-group(agenda-title) {
+  z-index: 11;
+}
+
+::view-transition-group(fab) {
+  z-index: 15;
+}
+
+::view-transition-group(app-header) {
+  z-index: 20;
+}
+
+::view-transition-group(app-title) {
+  z-index: 21;
+}
+
+::view-transition-group(booking-sheet) {
+  z-index: 30;
+  overflow: clip;
+  border-radius: 1rem;
+}
+
+/* ---- Page navigations ---- */
+
+:root:is([data-vt="forward"], [data-vt="back"])::view-transition-old(root) {
+  mix-blend-mode: normal;
+  animation: 110ms ease-in both vt-fade-out, 260ms ease-in both vt-slide-out;
+}
+
+:root:is([data-vt="forward"], [data-vt="back"])::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: 200ms 60ms ease-out both vt-fade-in, 260ms cubic-bezier(0.2, 0, 0, 1) both vt-slide-in;
+}
+
+:root:is([data-vt="forward"], [data-vt="day-next"]) {
+  --vt-shift: 1;
+}
+
+:root:is([data-vt="back"], [data-vt="day-prev"]) {
+  --vt-shift: -1;
+}
+
+/* ---- Items entering / leaving ---- */
+
+::view-transition-new(.vt-item):only-child,
+::view-transition-new(fab):only-child,
+::view-transition-new(active-booking):only-child {
+  animation: 240ms cubic-bezier(0.2, 0, 0, 1) both vt-fade-in, 240ms cubic-bezier(0.2, 0, 0, 1) both vt-grow-in;
+}
+
+::view-transition-old(.vt-item):only-child,
+::view-transition-old(fab):only-child,
+::view-transition-old(active-booking):only-child {
+  animation: 160ms ease-in both vt-fade-out, 160ms ease-in both vt-shrink-out;
+}
+
+/* ---- Day switcher ---- */
+
+:root[data-vt^="day-"]::view-transition-old(root) {
+  display: none;
+}
+
+:root[data-vt^="day-"]::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(agenda-days),
+::view-transition-group(agenda-title) {
+  overflow: clip;
+}
+
+::view-transition-old(agenda-days),
+::view-transition-old(agenda-title) {
+  mix-blend-mode: normal;
+  animation: 260ms cubic-bezier(0.2, 0, 0, 1) both vt-page-out;
+}
+
+::view-transition-new(agenda-days),
+::view-transition-new(agenda-title) {
+  mix-blend-mode: normal;
+  animation: 260ms cubic-bezier(0.2, 0, 0, 1) both vt-page-in;
+}
+
+/* ---- Booking sheet ---- */
+
+::view-transition-new(booking-sheet):only-child {
+  animation: 260ms cubic-bezier(0.2, 0, 0, 1) both vt-sheet-in;
+}
+
+::view-transition-old(booking-sheet):only-child {
+  animation: 180ms ease-in both vt-sheet-out;
+}
+
+/* ---- Theme: the new palette spreads from the tapped option ---- */
+
+:root[data-vt="theme"]::view-transition-old(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+:root[data-vt="theme"]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: 420ms ease-in-out both vt-reveal;
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-slide-in {
+  from {
+    transform: translateX(calc(var(--vt-shift, 0) * 32px));
+  }
+}
+
+@keyframes vt-slide-out {
+  to {
+    transform: translateX(calc(var(--vt-shift, 0) * -32px));
+  }
+}
+
+@keyframes vt-page-in {
+  from {
+    transform: translateX(calc(var(--vt-shift, 0) * 100%));
+  }
+}
+
+@keyframes vt-page-out {
+  to {
+    transform: translateX(calc(var(--vt-shift, 0) * -100%));
+  }
+}
+
+@keyframes vt-grow-in {
+  from {
+    transform: scale(0.9);
+  }
+}
+
+@keyframes vt-shrink-out {
+  to {
+    transform: scale(0.9);
+  }
+}
+
+@keyframes vt-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes vt-sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes vt-reveal {
+  from {
+    clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+  to {
+    clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+}

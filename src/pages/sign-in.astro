@@ -24,7 +24,7 @@ const messages = {
   <AppHeader title={t("signIn")} backHref="/" />
   <main id="main-content" class="mx-auto max-w-sm px-4 py-8">
     <div
-      class="rounded-2xl border border-base-300 bg-base-100 p-6 shadow-sm"
+      class="auth-card rounded-2xl border border-base-300 bg-base-100 p-6 shadow-sm"
       x-data={`{
         mode: 'signIn',
         email: '',
@@ -145,19 +145,21 @@ const messages = {
           }
         },
         setMode(next) {
-          this.mode = next;
-          this.error = '';
-          this.sent = false;
-          this.sentKind = '';
-          this.password = '';
-          this.confirmPassword = '';
-          this.apartmentBlock = '';
-          this.apartmentNumber = '';
+          this.$vt('mode', () => {
+            this.mode = next;
+            this.error = '';
+            this.sent = false;
+            this.sentKind = '';
+            this.password = '';
+            this.confirmPassword = '';
+            this.apartmentBlock = '';
+            this.apartmentNumber = '';
+          });
         }
       }`}
     >
-      <div x-show="!sent">
-        <div class="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-base-200 p-1" x-show="mode !== 'forgot'">
+      <div x-show.immediate="!sent">
+        <div class="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-base-200 p-1" x-show.immediate="mode !== 'forgot'">
           <button
             type="button"
             class="btn btn-sm border-0"
@@ -178,9 +180,9 @@ const messages = {
           </button>
         </div>
 
-        <h1 class="mb-1 text-xl font-semibold" x-show="mode === 'signIn'">{t("signIn")}</h1>
-        <h1 class="mb-1 text-xl font-semibold" x-show="mode === 'signUp'" x-cloak>{t("signUp")}</h1>
-        <h1 class="mb-1 text-xl font-semibold" x-show="mode === 'forgot'" x-cloak>{t("forgotPassword")}</h1>
+        <h1 class="mb-1 text-xl font-semibold" x-show.immediate="mode === 'signIn'">{t("signIn")}</h1>
+        <h1 class="mb-1 text-xl font-semibold" x-show.immediate="mode === 'signUp'" x-cloak>{t("signUp")}</h1>
+        <h1 class="mb-1 text-xl font-semibold" x-show.immediate="mode === 'forgot'" x-cloak>{t("forgotPassword")}</h1>
         <p class="mb-6 text-sm text-base-content/60">{t("tagline")}</p>
 
         <form
@@ -203,7 +205,7 @@ const messages = {
             />
           </label>
 
-          <label class="form-control mt-3 w-full" for="password" x-show="mode !== 'forgot'">
+          <label class="form-control mt-3 w-full" for="password" x-show.immediate="mode !== 'forgot'">
             <div class="label py-1"><span class="label-text">{t("password")}</span></div>
             <div class="relative">
               <input
@@ -235,7 +237,7 @@ const messages = {
             </div>
           </label>
 
-          <label class="form-control mt-3 w-full" for="confirm-password" x-show="mode === 'signUp'" x-cloak>
+          <label class="form-control mt-3 w-full" for="confirm-password" x-show.immediate="mode === 'signUp'" x-cloak>
             <div class="label py-1"><span class="label-text">{t("confirmPassword")}</span></div>
             <div class="relative">
               <input
@@ -270,13 +272,13 @@ const messages = {
           <p
             id="password-rules"
             class="mt-2 text-sm text-base-content/60"
-            x-show="mode === 'signUp'"
+            x-show.immediate="mode === 'signUp'"
             x-cloak
           >
             {t("passwordRules")}
           </p>
 
-          <fieldset class="mt-3 w-full" x-show="mode === 'signUp'" x-cloak>
+          <fieldset class="mt-3 w-full" x-show.immediate="mode === 'signUp'" x-cloak>
             <legend class="label-text mb-1 block">{t("apartment")}</legend>
             <div class="grid grid-cols-2 gap-2">
               <label class="form-control w-full" for="apartment-block">
@@ -316,7 +318,7 @@ const messages = {
           <label
             class="mt-4 flex cursor-pointer items-center gap-2"
             for="remember-me"
-            x-show="mode === 'signIn'"
+            x-show.immediate="mode === 'signIn'"
             x-cloak
           >
             <input
@@ -342,7 +344,7 @@ const messages = {
           <button
             type="submit"
             class="btn btn-primary mt-4 w-full"
-            x-show="mode === 'signIn'"
+            x-show.immediate="mode === 'signIn'"
             :disabled="loading || !email || !password"
           >
             <span x-show="!loading">{t("signIn")}</span>
@@ -352,7 +354,7 @@ const messages = {
           <button
             type="submit"
             class="btn btn-primary mt-4 w-full"
-            x-show="mode === 'signUp'"
+            x-show.immediate="mode === 'signUp'"
             x-cloak
             :disabled="loading || !email || !password || !confirmPassword || !apartmentBlock || !apartmentNumber"
           >
@@ -363,7 +365,7 @@ const messages = {
           <button
             type="submit"
             class="btn btn-primary mt-4 w-full"
-            x-show="mode === 'forgot'"
+            x-show.immediate="mode === 'forgot'"
             x-cloak
             :disabled="loading || !email"
           >
@@ -374,7 +376,7 @@ const messages = {
           <button
             type="button"
             class="btn btn-link mt-2 w-full text-sm"
-            x-show="mode === 'signIn' && emailEnabled"
+            x-show.immediate="mode === 'signIn' && emailEnabled"
             @click="setMode('forgot')"
           >
             {t("forgotPassword")}
@@ -383,7 +385,7 @@ const messages = {
           <button
             type="button"
             class="btn btn-ghost mt-2 w-full"
-            x-show="mode === 'forgot'"
+            x-show.immediate="mode === 'forgot'"
             x-cloak
             @click="setMode('signIn')"
           >
@@ -392,10 +394,10 @@ const messages = {
         </form>
       </div>
 
-      <div x-show="sent" x-cloak class="text-center">
+      <div x-show.immediate="sent" x-cloak class="text-center">
         <p class="text-lg font-medium text-primary">{t("checkInbox")}</p>
-        <p class="mt-2 text-sm text-base-content/70" x-show="sentKind === 'verify'">{t("checkInboxVerify")}</p>
-        <p class="mt-2 text-sm text-base-content/70" x-show="sentKind === 'reset'">{t("resetLinkSent")}</p>
+        <p class="mt-2 text-sm text-base-content/70" x-show.immediate="sentKind === 'verify'">{t("checkInboxVerify")}</p>
+        <p class="mt-2 text-sm text-base-content/70" x-show.immediate="sentKind === 'reset'">{t("resetLinkSent")}</p>
         <button type="button" class="btn btn-ghost mt-6 w-full" @click="setMode('signIn')">
           {t("backToSignIn")}
         </button>
