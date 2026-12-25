@@ -72,7 +72,7 @@ function durationLabel(durationMin: number) {
           upcoming.map((b) => {
             const end = effectiveEnd(b);
             return (
-              <li class="rounded-xl border border-base-300 bg-base-100 p-4 shadow-sm">
+              <li class="vt-booking rounded-xl border border-base-300 bg-base-100 p-4 shadow-sm" style={`--vt-name: booking-${b.id}`}>
                 <p class="font-semibold">{formatFullDate(b.startsAt, locale)}</p>
                 <p class="mt-0.5 text-sm text-base-content/60">
                   {formatTime(b.startsAt, locale)} – {formatTime(end, locale)} ·{" "}

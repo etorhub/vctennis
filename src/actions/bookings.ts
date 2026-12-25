@@ -296,7 +296,7 @@ export const bookings = {
         }
       });
 
-      return { success: true };
+      return { success: true, id: input.id };
     }
   }),
 

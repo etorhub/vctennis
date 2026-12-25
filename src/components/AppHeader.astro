@@ -11,7 +11,7 @@ const { title = t("siteName"), backHref } = Astro.props;
 ---
 
 <header
-  class="sticky top-0 z-20 border-b border-base-300 bg-base-100/95 backdrop-blur supports-[backdrop-filter]:bg-base-100/80"
+  class="app-header sticky top-0 z-20 border-b border-base-300 bg-base-100/95 backdrop-blur supports-[backdrop-filter]:bg-base-100/80"
 >
   <div class="mx-auto flex w-full max-w-lg items-center gap-2 px-3 py-3 md:max-w-2xl lg:max-w-7xl lg:px-4">
     {
@@ -26,7 +26,7 @@ const { title = t("siteName"), backHref } = Astro.props;
       )
     }
     <div class="min-w-0 flex-1">
-      <h1 class="truncate text-base font-semibold leading-tight">{title}</h1>
+      <h1 class="app-title truncate text-base font-semibold leading-tight">{title}</h1>
     </div>
     <nav class="flex items-center gap-1">
       <a href="/rules" class="btn btn-ghost btn-sm" title={t("rules")} aria-label={t("rules")} data-astro-prefetch>

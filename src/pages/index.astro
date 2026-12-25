@@ -202,6 +202,13 @@ const dayViews = days.map((day, index) => {
     slots: openSlotsForDay(dayParts, dayBookings)
   };
 });
+
+// After saving, open the day the booking landed on so it is visible (one day at a time on mobile).
+const savedBookingId = createResult?.data?.id ?? updateResult?.data?.id;
+const initialDay = Math.max(
+  dayViews.findIndex((day) => day.bookings.some((b) => b.id === savedBookingId)),
+  0
+);
 ---
 
 <Layout title={t("siteName")}>
@@ -216,7 +223,7 @@ const dayViews = days.map((day, index) => {
 
   {
     activeBookingView && (
-      <div class="border-b border-primary/30 bg-primary/10">
+      <div class="active-booking-banner border-b border-primary/30 bg-primary/10">
         <div class="mx-auto flex w-full max-w-lg flex-wrap items-center gap-x-3 gap-y-2 px-3 py-3 md:max-w-2xl lg:max-w-7xl lg:px-4">
           <div class="min-w-0 flex-1">
             <p class="text-sm font-semibold text-base-content">{t("bookingInProgress")}</p>
@@ -242,7 +249,7 @@ const dayViews = days.map((day, index) => {
   <main
     id="main-content"
     class="pb-28 lg:min-h-[calc(100dvh-3.5rem)] lg:bg-base-200"
-    x-data={`{ dayIndex: 0, dayCount: ${dayViews.length}, isDesktop: false }`}
+    x-data={`{ dayIndex: ${initialDay}, dayCount: ${dayViews.length}, isDesktop: false }`}
     x-init={`
       const mq = window.matchMedia('(min-width: 1024px)');
       isDesktop = mq.matches;
@@ -251,14 +258,14 @@ const dayViews = days.map((day, index) => {
   >
     <div class="mx-auto w-full max-w-lg md:max-w-2xl lg:max-w-7xl">
       <div
-        class="sticky top-[61px] z-10 flex items-center gap-1 border-b border-base-300 bg-base-200/95 px-2 py-2 backdrop-blur lg:hidden"
+        class="agenda-bar sticky top-[61px] z-10 flex items-center gap-1 border-b border-base-300 bg-base-200/95 px-2 py-2 backdrop-blur lg:hidden"
       >
       <button
         type="button"
         class="btn btn-ghost btn-sm btn-circle"
         aria-label={t("previousDay")}
         :disabled="dayIndex === 0"
-        @click="dayIndex = Math.max(0, dayIndex - 1)"
+        @click="$vt('day-prev', () => { dayIndex = Math.max(0, dayIndex - 1) })"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -273,13 +280,13 @@ const dayViews = days.map((day, index) => {
           ><path d="m15 18-6-6 6-6"></path></svg
         >
       </button>
-      <div class="min-w-0 flex-1 text-center">
+      <div class="agenda-title min-w-0 flex-1 text-center">
         {
           dayViews.map((day) => (
             <h2
               class="text-sm font-semibold capitalize text-base-content"
-              x-show={`dayIndex === ${day.index}`}
-              x-cloak={day.index !== 0 ? true : undefined}
+              x-show.immediate={`dayIndex === ${day.index}`}
+              x-cloak={day.index !== initialDay ? true : undefined}
             >
               {day.title}
             </h2>
@@ -291,7 +298,7 @@ const dayViews = days.map((day, index) => {
         class="btn btn-ghost btn-sm btn-circle"
         aria-label={t("nextDay")}
         :disabled="dayIndex === dayCount - 1"
-        @click="dayIndex = Math.min(dayCount - 1, dayIndex + 1)"
+        @click="$vt('day-next', () => { dayIndex = Math.min(dayCount - 1, dayIndex + 1) })"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -324,8 +331,8 @@ const dayViews = days.map((day, index) => {
           <section
             class="agenda-day lg:rounded-xl lg:border lg:border-base-300 lg:bg-base-100"
             id={`day-${day.dateKey}`}
-            x-show={`dayIndex === ${day.index}`}
-            x-cloak={day.index !== 0 ? true : undefined}
+            x-show.immediate={`dayIndex === ${day.index}`}
+            x-cloak={day.index !== initialDay ? true : undefined}
             x-bind:inert={`!isDesktop && dayIndex !== ${day.index}`}
           >
             <div class="sticky top-[61px] z-10 hidden border-b border-base-300 bg-base-200/95 px-3 py-2.5 backdrop-blur lg:block lg:rounded-t-xl">
@@ -338,11 +345,11 @@ const dayViews = days.map((day, index) => {
               x-data={`{ showPastHours: false, hiddenPastHours: ${day.hiddenPastHours}, hourHeight: ${hourHeight}, fullHours: ${fullHours}, collapsedHours: ${collapsedHours} }`}
             >
               {day.hiddenPastHours > 0 && (
-                <div class="mb-2 px-2" x-show="!showPastHours">
+                <div class="mb-2 px-2" x-show.immediate="!showPastHours">
                   <button
                     type="button"
                     class="btn btn-ghost btn-xs w-full text-base-content/60"
-                    @click="showPastHours = true"
+                    @click="$vt('expand', () => { showPastHours = true })"
                   >
                     {t("showEarlierHours")}
                   </button>
@@ -358,7 +365,7 @@ const dayViews = days.map((day, index) => {
                   return (
                     <div
                       class="agenda-hour-line relative"
-                      x-show={
+                      x-show.immediate={
                         day.hiddenPastHours > 0
                           ? `showPastHours || ${hourIndex} >= hiddenPastHours`
                           : undefined
@@ -412,7 +419,7 @@ const dayViews = days.map((day, index) => {
                   const initialTop = day.hiddenPastHours > 0 ? collapsedTop : b.top;
                   const initialDisplay =
                     day.hiddenPastHours > 0 && !visibleWhenCollapsed ? "none" : undefined;
-                  const styleParts = [`top: ${initialTop}px`, `height: ${b.height}px`];
+                  const styleParts = [`--vt-name: booking-${b.id}`, `top: ${initialTop}px`, `height: ${b.height}px`];
                   if (initialDisplay) styleParts.push(`display: ${initialDisplay}`);
                   const bookingStyle = styleParts.join("; ");
                   const bookingBind =
@@ -432,6 +439,7 @@ const dayViews = days.map((day, index) => {
                       x-bind:style={bookingBind}
                       aria-label={t("bookingSummary", { time: b.timeLabel, name: b.label })}
                       data-id={b.id}
+                      data-vt-saved={b.id === savedBookingId ? "" : undefined}
                       data-starts={b.startsAtIso}
                       data-duration={b.durationMin}
                       data-label={b.label}

@@ -43,7 +43,7 @@ if (agendaDaySectionIndex === -1) {
 assertInertNear(
   indexSource.slice(agendaDaySectionIndex),
   "src/pages/index.astro",
-  "x-show={`dayIndex === ${day.index}`}"
+  "x-show.immediate={`dayIndex === ${day.index}`}"
 );
 if (!indexSource.includes("x-bind:inert={`!isDesktop && dayIndex !== ${day.index}`}")) {
   fail(
@@ -55,12 +55,12 @@ const sheetPath = join(root, "src/components/BookingSheet.astro");
 const sheetSource = readFileSync(sheetPath, "utf-8");
 
 const stepShowNeedles = [
-  `x-show="mode === 'view' && step === 'view'"`,
-  `x-show="mode === 'create' && step === 'form'"`,
-  `x-show="mode === 'edit' && step === 'form'"`,
-  `x-show="step === 'conflict'"`,
-  `x-show="mode === 'create' && step === 'confirm'"`,
-  `x-show="mode === 'edit' && step === 'confirm'"`
+  `x-show.immediate="mode === 'view' && step === 'view'"`,
+  `x-show.immediate="mode === 'create' && step === 'form'"`,
+  `x-show.immediate="mode === 'edit' && step === 'form'"`,
+  `x-show.immediate="step === 'conflict'"`,
+  `x-show.immediate="mode === 'create' && step === 'confirm'"`,
+  `x-show.immediate="mode === 'edit' && step === 'confirm'"`
 ];
 
 for (const needle of stepShowNeedles) {
@@ -69,10 +69,10 @@ for (const needle of stepShowNeedles) {
 
 // The edit-mode "form" step appears twice: the editable fields, and the
 // delete button rendered below them — both must stay inert together.
-const editFormOccurrences = sheetSource.split(`x-show="mode === 'edit' && step === 'form'"`).length - 1;
+const editFormOccurrences = sheetSource.split(`x-show.immediate="mode === 'edit' && step === 'form'"`).length - 1;
 if (editFormOccurrences < 2) {
   fail(
-    `src/components/BookingSheet.astro: expected 2 occurrences of x-show="mode === 'edit' && step === 'form'", found ${editFormOccurrences}`
+    `src/components/BookingSheet.astro: expected 2 occurrences of x-show.immediate="mode === 'edit' && step === 'form'", found ${editFormOccurrences}`
   );
 }
 

@@ -168,7 +168,7 @@ const profileError = profileErr
                   value={option.value}
                   class="peer sr-only"
                   checked={currentTheme === option.value}
-                  onchange="window.applyThemePreference && window.applyThemePreference(this.value)"
+                  x-on:change="$vt('theme', () => window.applyThemePreference($el.value), $el.parentElement)"
                 />
                 <span class="flex flex-col items-center gap-1.5 rounded-xl border-2 border-base-300 bg-base-200 px-2 py-3 text-xs font-medium peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:text-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary">
                   <Icon pack="lucide" name={option.icon} height={20} width={20} />
